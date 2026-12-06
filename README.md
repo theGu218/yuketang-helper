@@ -2,6 +2,7 @@
 
 > 把雨课堂（yuketang.cn）一节课的课件幻灯片自动抓取、按页码去重，导出为 **PDF**（默认）或 **图片版 PPTX**，方便课后复习。
 
+[![Release](https://img.shields.io/github/v/release/theGu218/yuketang-helper)](https://github.com/theGu218/yuketang-helper/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
@@ -9,6 +10,11 @@
 [English](README.en.md) · 简体中文
 
 ![界面截图](docs/screenshot.png)
+
+## ⬇️ 免安装下载（Windows）
+不想装 Python？直接下载打包好的 exe，双击即用：
+**[yuketang-helper.exe](https://github.com/theGu218/yuketang-helper/releases/latest/download/yuketang-helper.exe)**（约 32MB）
+双击 → 自动打开浏览器 → 扫码 → 粘贴课程链接 → 下载 PDF/PPTX。
 
 ## ✨ 功能
 - **微信扫码登录**：纯 Python 实现，二维码直接显示在网页里；登录态本地保存，无需每次扫码。

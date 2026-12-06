@@ -21,7 +21,7 @@
 ## v0.3 — 小白桌面版
 - [x] PyInstaller 打包单文件 exe ✅（约 32MB，含后端 + 前端）
 - [x] 双击启动本地服务并自动打开默认浏览器 ✅（已实测 exe 启动并响应）
-- [ ] GitHub Release 挂 exe 下载（待上传）
+- [x] GitHub Release 挂 exe 下载 ✅（v0.3.0）
 - [x] 打包体积 / 杀软误报说明 ✅（见 README）
 
 ## v0.4 — 可选 OCR（先测试）
