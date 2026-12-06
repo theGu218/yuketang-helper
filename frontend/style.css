@@ -47,3 +47,16 @@ button{cursor:pointer;border:none;border-radius:10px;font-size:14px;font-family:
 .error{background:#fdecec;border:1px solid #f6c9c9;color:var(--err);padding:13px 15px;border-radius:12px;font-size:13px;margin-bottom:16px;line-height:1.6;}
 footer{text-align:center;color:#9aa3b2;font-size:12px;margin-top:24px;line-height:1.6;}
 .hidden{display:none !important;}
+
+.modes{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px;}
+.task{margin-bottom:14px;}
+.task:last-child{margin-bottom:0;}
+.task-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;gap:10px;}
+.task-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.state{font-size:11px;padding:2px 8px;border-radius:20px;white-space:nowrap;}
+.state-queued{background:#eef1f8;color:#6b7686;}
+.state-running{background:#e3ecff;color:#2f6bff;}
+.state-done{background:#e4f7ec;color:#16a34a;}
+.state-error{background:#fdecec;color:#dc2626;}
+.bar-fill{height:100%;width:0;background:var(--accent);transition:width .3s;}
+.task-msg{font-size:12px;color:var(--muted);margin-top:5px;}

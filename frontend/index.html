@@ -22,7 +22,6 @@
       </div>
     </header>
 
-    <!-- 登录 -->
     <section id="loginCard" class="card hidden">
       <h2>微信扫码登录</h2>
       <p class="hint">首次使用需扫码登录一次，登录态会保存在本地，之后粘贴链接即可直接爬取。</p>
@@ -34,11 +33,17 @@
       <button id="retryLogin" class="ghost hidden">重新获取二维码</button>
     </section>
 
-    <!-- 主功能 -->
     <section id="mainCard" class="card hidden">
       <h2>抓取课件</h2>
-      <label class="lbl">课程链接</label>
-      <textarea id="urlInput" rows="2" placeholder="粘贴形如 https://www.yuketang.cn/v2/web/student-lesson-report/12345678/1234567890123456789/12345678 的链接"></textarea>
+      <label class="lbl">课程链接（一行一个，可粘贴多个）</label>
+      <textarea id="urlInput" rows="4" placeholder="https://www.yuketang.cn/v2/web/student-lesson-report/12345678/1234567890123456789/12345678&#10;https://www.yuketang.cn/v2/web/student-lesson-report/12345678/9876543210987654321/12345678"></textarea>
+
+      <label class="lbl" style="margin-top:14px">导出方式</label>
+      <div class="modes">
+        <label class="chk"><input type="radio" name="mode" value="merge" checked /> 合并为一个文件（跨课去重，适合同一 PPT 跨多节课）</label>
+        <label class="chk"><input type="radio" name="mode" value="separate" /> 分别导出（每个链接各出一份）</label>
+      </div>
+
       <div class="formats">
         <label class="chk"><input type="checkbox" id="fmtPdf" checked /> PDF（默认，推荐）</label>
         <label class="chk"><input type="checkbox" id="fmtPptx" /> PPTX（图片版）</label>
@@ -46,24 +51,17 @@
       <button id="crawlBtn" class="primary">开始爬取</button>
     </section>
 
-    <!-- 进度 -->
     <section id="progressCard" class="card hidden">
-      <div class="prog-head">
-        <span id="stageText">准备</span>
-        <span id="progCount"></span>
-      </div>
-      <div class="bar"><div id="barFill"></div></div>
-      <p id="progMsg" class="status"></p>
+      <h2>任务进度</h2>
+      <div id="tasksBox"></div>
     </section>
 
-    <!-- 结果 -->
     <section id="resultCard" class="card hidden">
       <h2>✅ 完成</h2>
       <p id="resultSummary" class="hint"></p>
       <div id="downloads" class="downloads"></div>
     </section>
 
-    <!-- 错误 -->
     <div id="errorBox" class="error hidden"></div>
 
     <footer>仅供个人学习复习使用 · 请遵守平台规则与教师意愿 · 控制抓取频率</footer>

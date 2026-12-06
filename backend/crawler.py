@@ -1,4 +1,4 @@
-"""解析课程链接 -> 调课件接口 -> 按页码/封面去重 -> 并发下载原图。"""
+"""解析课程链接 -> 调课件接口 -> 按页码/封面去重 -> 并发下载原图（全局限速）。"""
 import asyncio
 import hashlib
 import re
@@ -9,9 +9,33 @@ from .client import YktClient
 
 LESSON_RE = re.compile(r"student-lesson-report/(\d+)/(\d+)/(\d+)")
 
+# 全局下载限速闸：无论开几个任务，总并发与速率封顶（在 server  lifespan 中初始化）
+GLOBAL_LIMITER = None
+
+
+class RateLimiter:
+    """全局并发 + 最小请求间隔。async with 使用。"""
+    def __init__(self, concurrency: int, interval: float):
+        self.sem = asyncio.Semaphore(concurrency)
+        self.interval = interval
+        self.lock = asyncio.Lock()
+        self.last = 0.0
+
+    async def __aenter__(self):
+        await self.sem.acquire()
+        async with self.lock:
+            slot = max(time.time(), self.last + self.interval)
+            self.last = slot
+        delay = slot - time.time()
+        if delay > 0:
+            await asyncio.sleep(delay)
+        return self
+
+    async def __aexit__(self, *exc):
+        self.sem.release()
+
 
 def parse_lesson_url(url: str):
-    """从 student-lesson-report 链接解析 (classroom_id, lesson_id, user_id)。也接受纯 lesson_id。"""
     url = (url or "").strip()
     m = LESSON_RE.search(url)
     if m:
@@ -22,7 +46,7 @@ def parse_lesson_url(url: str):
 
 
 async def fetch_lesson(client: YktClient, lesson_id: str):
-    """返回 (lesson_title, slides)。slides 为按接口顺序的列表，每项含 cover/page/pres_title。"""
+    """返回 (lesson_title, slides)。slides 按接口顺序，每项含 cover/page/pres_title。"""
     summary = await client.get_json("/api/v3/lesson-summary/student", {"lesson_id": lesson_id})
     if summary.get("code") != 0:
         raise RuntimeError(f"课件接口返回错误：{summary.get('message') or summary}")
@@ -42,15 +66,13 @@ async def fetch_lesson(client: YktClient, lesson_id: str):
         for i, s in enumerate(detail.get("data", {}).get("slides") or [], start=1):
             cover = s.get("cover") or s.get("image") or s.get("url")
             page = s.get("pageindex") or s.get("index") or s.get("page") or i
-            slides.append({
-                "cover": cover, "page": page, "pres_id": pid,
-                "pres_title": ptitle, "raw": s,
-            })
+            slides.append({"cover": cover, "page": page, "pres_id": pid,
+                           "pres_title": ptitle, "raw": s})
     return lesson_title, slides
 
 
 def dedup_slides(slides):
-    """按页码/封面去重，保留首次出现与原始顺序。返回 (unique, removed_count)。"""
+    """按封面/页码去重，保留首次出现与顺序。可用于单课或跨课合并。返回 (unique, removed)。"""
     seen = set()
     unique = []
     for s in slides:
@@ -63,41 +85,36 @@ def dedup_slides(slides):
 
 
 async def download_slides(client: YktClient, slides, progress=None):
-    """并发下载原图，带限速/重试/缓存。返回 (images_bytes_list, failed_count)。"""
-    sem = asyncio.Semaphore(config.DOWNLOAD_CONCURRENCY)
+    """并发下载原图（全局限速 + 重试 + 缓存）。返回 (images_bytes_list, failed_count)。"""
     results = [None] * len(slides)
     done = 0
     lock = asyncio.Lock()
-    last = [0.0]
+    limiter = GLOBAL_LIMITER
 
     async def one(idx, s):
         nonlocal done
         cover = s.get("cover")
-        if not cover:
-            results[idx] = None
-        else:
+        content = None
+        if cover:
             cache = config.CACHE_DIR / (hashlib.sha1(cover.encode()).hexdigest() + ".img")
-            async with sem:
-                # 全局限速
-                wait = config.DOWNLOAD_INTERVAL - (time.time() - last[0])
-                if wait > 0:
-                    await asyncio.sleep(wait)
-                last[0] = time.time()
-                content = None
-                if cache.exists():
-                    content = cache.read_bytes()
-                else:
-                    for attempt in range(3):
-                        try:
+            if cache.exists():
+                content = cache.read_bytes()
+            else:
+                for attempt in range(3):
+                    try:
+                        if limiter:
+                            async with limiter:
+                                content = await client.get_bytes(cover)
+                        else:
                             content = await client.get_bytes(cover)
-                            cache.write_bytes(content)
-                            break
-                        except Exception:
-                            if attempt == 2:
-                                content = None
-                            else:
-                                await asyncio.sleep(1.0 + attempt)
-                results[idx] = content
+                        cache.write_bytes(content)
+                        break
+                    except Exception:
+                        if attempt == 2:
+                            content = None
+                        else:
+                            await asyncio.sleep(1.0 + attempt)
+        results[idx] = content
         async with lock:
             done += 1
             if progress:
