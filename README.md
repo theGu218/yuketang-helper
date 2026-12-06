@@ -24,7 +24,7 @@
 需要 **Python 3.10+**（已在 3.14 验证）。
 
 ```bash
-git clone https://github.com/<your-name>/yuketang-helper.git
+git clone https://github.com/theGu218/yuketang-helper.git
 cd yuketang-helper
 
 python -m venv .venv

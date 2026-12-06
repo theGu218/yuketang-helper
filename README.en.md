@@ -23,7 +23,7 @@ English · [简体中文](README.md)
 Requires **Python 3.10+** (verified on 3.14).
 
 ```bash
-git clone https://github.com/<your-name>/yuketang-helper.git
+git clone https://github.com/theGu218/yuketang-helper.git
 cd yuketang-helper
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
