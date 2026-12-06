@@ -9,3 +9,5 @@ session.json
 .idea/
 .vscode/
 .ocrtest/
+build/
+dist/

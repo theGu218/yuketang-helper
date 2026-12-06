@@ -57,6 +57,17 @@ set YKT_HOST=https://changjiang.yuketang.cn      # Windows
 export YKT_HOST=https://changjiang.yuketang.cn   # macOS/Linux
 ```
 
+## 📦 打包成 exe（Windows，双击即用）
+```powershell
+.\.venv\Scripts\activate
+pip install pyinstaller
+.\build_exe.ps1        # 产物：dist\yuketang-helper.exe（约 32MB）
+```
+双击 `yuketang-helper.exe` → 自动打开浏览器 → 扫码 → 贴链接 → 下载，**无需安装 Python**。
+- 登录态 / 缓存 / 成品保存在 **exe 同级的 `storage/`** 目录。
+- 个别杀毒软件可能对 PyInstaller 单文件 exe 误报，添加信任即可（源码公开可查）。
+- 重新构建：`python -m PyInstaller yuketang-helper.spec`。
+
 ## 🧩 工作原理
 1. **登录**：WebSocket `wss://www.yuketang.cn/wsapp` 取二维码 → 扫码 → `/pc/web_login` 换取 `sessionid`。
 2. **课件**：`/api/v3/lesson-summary/student?lesson_id=...` 取课件列表 → `.../presentation` 取每页 `cover` 原图 URL。
