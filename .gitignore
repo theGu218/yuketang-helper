@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+storage/
+login_qr.png
+cookies.json
+session.json
+.DS_Store
+.idea/
+.vscode/
